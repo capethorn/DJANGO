@@ -1,7 +1,6 @@
 <script setup>
 import { ref, onBeforeMount } from 'vue';
 import axios from 'axios';
-import Cookies from 'js-cookie';
 
 const items = ref([]);
 const itemToAdd = ref({});
@@ -13,7 +12,6 @@ async function fetchItems() {
 }
 
 onBeforeMount(() => {
-  axios.defaults.headers.common['X-CSRFToken'] = Cookies.get("csrftoken");
   fetchItems();
 });
 

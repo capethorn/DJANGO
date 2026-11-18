@@ -17,12 +17,13 @@ Including another URLconf
 from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
-from django.conf.urls.static import static
+from django.conf.urls.static import static  
+from debug_toolbar.toolbar import debug_toolbar_urls
 
 from gym import views
 from rest_framework.routers import DefaultRouter
 
-from gym.api import PictureViewset, AdditionallyViewset, AddresViewset, AppointmentCoachViewset, AppointmentGroupViewset, AppointmentToGroupViewset, OptionToSubscriptionViewset, OptionViewset, SubscriptionViewset
+from gym.api import PictureViewset, AdditionallyViewset, AddresViewset, AppointmentCoachViewset, AppointmentGroupViewset, AppointmentToGroupViewset, OptionToSubscriptionViewset, OptionViewset, SubscriptionViewset, UserViewset, ProfileViewSet
 
 router = DefaultRouter()
 router.register("subscription", SubscriptionViewset, basename="subscription")
@@ -34,9 +35,12 @@ router.register("additionally", AdditionallyViewset, basename="additionally")
 router.register("addres", AddresViewset, basename="addres")
 router.register("appointment-to-group", AppointmentToGroupViewset, basename="appointment-to-group")
 router.register("pictures", PictureViewset, basename="pictures")
+router.register("users", UserViewset, basename="users")
+router.register("profile", ProfileViewSet, basename="profile")
 
 urlpatterns = [
     path('', views.ShowSubscriptionView.as_view()),
     path('admin/', admin.site.urls),
     path('api/', include(router.urls)),
-]   + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+]   + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)\
+    + debug_toolbar_urls()

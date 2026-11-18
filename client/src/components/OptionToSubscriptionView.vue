@@ -1,7 +1,6 @@
 <script setup>
 import { ref, onBeforeMount, computed } from 'vue';
 import axios from 'axios';
-import Cookies from 'js-cookie';
 
 const links = ref([]);
 const subscriptions = ref([]);
@@ -31,7 +30,6 @@ async function fetchAll() {
 }
 
 onBeforeMount(() => {
-  axios.defaults.headers.common['X-CSRFToken'] = Cookies.get("csrftoken");
   fetchAll();
 });
 

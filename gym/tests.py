@@ -12,6 +12,7 @@ from gym.models import (
 class SubscriptionTestCase(TestCase):
     def setUp(self):
         self.client = APIClient()
+        self.client.force_authenticate(User.objects.create_superuser("admin", "admin@mail.ru", "123"))
 
     def test_get_list(self):
         subscription = Subscription.objects.create(
@@ -76,6 +77,7 @@ class SubscriptionTestCase(TestCase):
 class OptionTestCase(TestCase):
     def setUp(self):
         self.client = APIClient()
+        self.client.force_authenticate(User.objects.create_superuser("admin", "admin@mail.ru", "123"))
 
     def test_get_list(self):
         option = Option.objects.create(name="Бассейн")
@@ -119,6 +121,7 @@ class OptionTestCase(TestCase):
 class OptionToSubscriptionTestCase(TestCase):
     def setUp(self):
         self.client = APIClient()
+        self.client.force_authenticate(User.objects.create_superuser("admin", "admin@mail.ru", "123"))
 
     def test_get_list(self):
         link = baker.make("gym.OptionToSubscription")
@@ -171,6 +174,7 @@ class OptionToSubscriptionTestCase(TestCase):
 class AppointmentCoachTestCase(TestCase):
     def setUp(self):
         self.client = APIClient()
+        self.client.force_authenticate(User.objects.create_superuser("admin", "admin@mail.ru", "123"))
 
     def test_get_list(self):
         appointment = baker.make("gym.AppointmentCoach")
@@ -223,6 +227,7 @@ class AppointmentCoachTestCase(TestCase):
 class AppointmentGroupTestCase(TestCase):
     def setUp(self):
         self.client = APIClient()
+        self.client.force_authenticate(User.objects.create_superuser("admin", "admin@mail.ru", "123"))
 
     def test_get_list(self):
         group = baker.make("gym.AppointmentGroup", name="Йога", capacity=10, type="Групповая")
@@ -266,6 +271,7 @@ class AppointmentGroupTestCase(TestCase):
 class AdditionallyTestCase(TestCase):
     def setUp(self):
         self.client = APIClient()
+        self.client.force_authenticate(User.objects.create_superuser("admin", "admin@mail.ru", "123"))
 
     def test_get_list(self):
         add = Additionally.objects.create(name="Полотенце")
@@ -291,6 +297,7 @@ class AdditionallyTestCase(TestCase):
 class AddresTestCase(TestCase):
     def setUp(self):
         self.client = APIClient()
+        self.client.force_authenticate(User.objects.create_superuser("admin", "admin@mail.ru", "123"))
 
     def test_get_list(self):
         addr = Addres.objects.create(addres="ул. Ленина 1")

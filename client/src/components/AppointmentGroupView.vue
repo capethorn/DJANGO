@@ -1,9 +1,9 @@
 <script setup>
- import { ref, onBeforeMount } from 'vue';
+ import { ref, onBeforeMount, computed } from 'vue';
    import axios from 'axios';
-import Cookies from 'js-cookie';
 
   const items = ref([]);
+  const users = ref([]);
  const itemToAdd = ref({});
    const itemToEdit = ref({});
 const AppointmentGroupPictureRef = ref();
@@ -12,13 +12,21 @@ const AppointmentGroupPictureRef = ref();
     const editImageUrl = ref();
  const viewImageUrl = ref();
 
+  const usersById = computed(() => {
+   let r = {};
+   for (let u of users.value) r[u.id] = u;
+   return r;
+ });
+
   async function fetchItems() {
    const r = await axios.get("/api/appointment-group/");
     items.value = r.data;
+
+   const rUsers = await axios.get("/api/users/");
+    users.value = rUsers.data;
  }
 
    onBeforeMount(() => {
-    axios.defaults.headers.common['X-CSRFToken'] = Cookies.get("csrftoken");
   fetchItems();
 });
 
@@ -38,6 +46,7 @@ const AppointmentGroupPictureRef = ref();
   formData.set('name', itemToAdd.value.name);
     formData.set('capacity', itemToAdd.value.capacity);
      formData.set('type', itemToAdd.value.type);
+     formData.set('data', itemToAdd.value.data);
 
     await axios.post("/api/appointment-group/", formData, {
      headers: { 'Content-Type': 'multipart/form-data' }
@@ -54,7 +63,9 @@ const AppointmentGroupPictureRef = ref();
  }
 
   async function onEditClick(item) {
-    itemToEdit.value = { ...item };
+    const dataCopy = { ...item };
+    if (dataCopy.data) dataCopy.data = dataCopy.data.substring(0, 16);
+    itemToEdit.value = dataCopy;
      editImageUrl.value = item.image;
 }
 
@@ -66,6 +77,7 @@ const AppointmentGroupPictureRef = ref();
   formData.set('name', itemToEdit.value.name);
     formData.set('capacity', itemToEdit.value.capacity);
      formData.set('type', itemToEdit.value.type);
+     formData.set('data', itemToEdit.value.data);
 
     await axios.put(`/api/appointment-group/${itemToEdit.value.id}/`, formData, {
        headers: { 'Content-Type': 'multipart/form-data' }
@@ -82,6 +94,7 @@ const AppointmentGroupPictureRef = ref();
        <div class="col"><div class="form-floating"><input type="text" class="form-control" v-model="itemToAdd.name" required /><label>Название</label></div></div>
         <div class="col"><div class="form-floating"><input type="number" class="form-control" v-model="itemToAdd.capacity" required /><label>Вместимость</label></div></div>
          <div class="col"><div class="form-floating"><input type="text" class="form-control" v-model="itemToAdd.type" required /><label>Тип</label></div></div>
+         <div class="col"><div class="form-floating"><input type="datetime-local" class="form-control" v-model="itemToAdd.data" required /><label>Дата и время</label></div></div>
         <div class="col-auto">
          <input class="form-control" type="file" ref="AppointmentGroupPictureRef" @change="AppointmentGroupAddPictureChange">
        </div>
@@ -92,7 +105,7 @@ const AppointmentGroupPictureRef = ref();
       </div>
     </form>
      <div v-for="item in items" :key="item.id" class="d-flex align-items-center mb-2">
-        <div class="flex-grow-1">{{ item.name }} | Мест: {{ item.capacity }} | Тип: {{ item.type }}</div>
+        <div class="flex-grow-1">{{ item.name }} | Мест: {{ item.capacity }} | Тип: {{ item.type }} | Дата: {{ item.data }} | Тренер: {{ usersById[item.coach]?.username }}</div>
        <div v-show="item.image" class="me-3">
           <img :src="item.image" style="max-height: 60px; cursor: pointer;" 
              data-bs-toggle="modal" data-bs-target="#imageModalGroup" 
@@ -108,6 +121,7 @@ const AppointmentGroupPictureRef = ref();
            <div class="form-floating mb-3"><input type="text" class="form-control" v-model="itemToEdit.name" required /><label>Название</label></div>
            <div class="form-floating mb-3"><input type="number" class="form-control" v-model="itemToEdit.capacity" required /><label>Вместимость</label></div>
            <div class="form-floating mb-3"><input type="text" class="form-control" v-model="itemToEdit.type" required /><label>Тип</label></div>
+           <div class="form-floating mb-3"><input type="datetime-local" class="form-control" v-model="itemToEdit.data" required /><label>Дата и время</label></div>
            <div class="mb-3">
              <input class="form-control" type="file" ref="EditPictureRef" @change="editPictureChange">
            </div>

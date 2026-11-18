@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from django.contrib.auth.models import User
 
 from gym.models import (
     Additionally, Addres, AppointmentCoach, AppointmentGroup, AppointmentToGroup, Picture, 
@@ -21,14 +22,26 @@ class OptionSerializer(serializers.ModelSerializer):
         fields = ['id', 'name']
 
 class AppointmentCoachSerializer(serializers.ModelSerializer):
+    def create(self, validated_data):
+        if 'request' in self.context:
+            validated_data['user'] = self.context['request'].user
+        return super().create(validated_data)
+
     class Meta:
         model = AppointmentCoach
         fields = ['id', 'coach', 'user', 'data']
+        read_only_fields = ['user']
 
 class AppointmentGroupSerializer(serializers.ModelSerializer):
+    def create(self, validated_data):
+        if 'request' in self.context:
+            validated_data['coach'] = self.context['request'].user
+        return super().create(validated_data)
+
     class Meta:
         model = AppointmentGroup
-        fields = ['id', 'name', 'capacity', 'type', 'image']
+        fields = ['id', 'name', 'capacity', 'type', 'image', 'coach', 'data']
+        read_only_fields = ['coach']
 
 class AdditionallySerializer(serializers.ModelSerializer):
     class Meta:
@@ -41,7 +54,6 @@ class PictureSerializer(serializers.ModelSerializer):
         fields = ['id', 'image']
 
 class AddresSerializer(serializers.ModelSerializer):
-    # Добавляем фиктивное поле только для чтения, чтобы отдавать готовые картинки
     album = PictureSerializer(source='pictures', many=True, read_only=True)
 
     class Meta:
@@ -49,7 +61,20 @@ class AddresSerializer(serializers.ModelSerializer):
         fields = ['id', 'addres', 'image', 'pictures', 'album']
 
 class AppointmentToGroupSerializer(serializers.ModelSerializer):
+    def create(self, validated_data):
+        if 'request' in self.context:
+            validated_data['user'] = self.context['request'].user
+        return super().create(validated_data)
+
     class Meta:
         model = AppointmentToGroup
-        fields = ['id', 'user', 'group', 'data']
+        fields = ['id', 'user', 'group']
+        read_only_fields = ['user']
 
+
+class UserSerializer(serializers.ModelSerializer):
+    role = serializers.IntegerField(source='profile.role', read_only=True)
+
+    class Meta:
+        model = User
+        fields = ['id', 'username', 'role']

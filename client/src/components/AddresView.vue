@@ -1,7 +1,11 @@
 <script setup>
 import { ref, onBeforeMount } from 'vue';
 import axios from 'axios';
-import Cookies from 'js-cookie';
+import useProfileStore from '@/stores/profileStore';
+import { storeToRefs } from 'pinia';
+
+const profileStore = useProfileStore();
+const {isSuperuser} = storeToRefs(profileStore)
 
 const items = ref([]);
 const itemToAdd = ref({});
@@ -22,7 +26,6 @@ async function fetchItems() {
 }
 
 onBeforeMount(() => {
-  axios.defaults.headers.common['X-CSRFToken'] = Cookies.get("csrftoken");
   fetchItems();
 });
 
@@ -109,7 +112,7 @@ async function onRemoveAlbumPhoto(picId) {
 <template>
   <div>
     <h2>Адреса</h2>
-    <form @submit.prevent.stop="onAdd" class="mb-4">
+    <form v-if="isSuperuser" @submit.prevent.stop="onAdd" class="mb-4">
       <div class="row">
         <div class="col"><div class="form-floating"><input type="text" class="form-control" v-model="itemToAdd.addres" required /><label>Адрес</label></div></div>
         <div class="col-auto">
@@ -130,8 +133,10 @@ async function onRemoveAlbumPhoto(picId) {
              @click="viewImageUrl = item.image">
       </div>
       <button class="btn btn-info me-2 text-white" @click="onAlbumClick(item)" data-bs-toggle="modal" data-bs-target="#albumModal"><i class="bi bi-images"></i> Доп.Фото ({{ item.album?.length || 0 }})</button>
+      <template v-if="isSuperuser"> 
       <button class="btn btn-success me-2" @click="onEditClick(item)" data-bs-toggle="modal" data-bs-target="#editAdrModal"><i class="bi bi-pen-fill"></i></button>
       <button class="btn btn-danger" @click="onRemoveClick(item)"><i class="bi bi-x"></i></button>
+      </template>
     </div>
 
     <div class="modal fade" id="editAdrModal" tabindex="-1">
@@ -157,18 +162,17 @@ async function onRemoveAlbumPhoto(picId) {
             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
           </div>
           <div class="modal-body">
-            <div class="d-flex gap-2 mb-3">
+            <div v-if="isSuperuser" class="d-flex gap-2 mb-3">
               <input class="form-control" type="file" ref="AlbumPictureRef">
               <button class="btn btn-primary" @click="onAddAlbumPhoto">Добавить</button>
             </div>
             
-            <!-- Рисуем карусель из поля album -->
             <div v-if="viewAlbumItem.album && viewAlbumItem.album.length > 0" id="carouselExample" class="carousel slide" data-bs-theme="dark">
               <div class="carousel-inner">
                 <div v-for="(pic, index) in viewAlbumItem.album" :key="pic.id" :class="['carousel-item', index === 0 ? 'active' : '']">
                   <img :src="pic.image" class="d-block w-100 rounded" style="height: 300px; object-fit: cover;">
                   <div class="carousel-caption d-none d-md-block p-0 mb-2">
-                    <button class="btn btn-danger btn-sm" @click="onRemoveAlbumPhoto(pic.id)">Удалить</button>
+                    <button v-if="isSuperuser" class="btn btn-danger btn-sm" @click="onRemoveAlbumPhoto(pic.id)">Удалить</button>
                   </div>
                 </div>
               </div>

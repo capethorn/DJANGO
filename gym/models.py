@@ -14,6 +14,7 @@ class Profile(models.Model):
 
     user = models.OneToOneField("auth.User", on_delete=models.CASCADE, null=True, blank=True)
     role = models.IntegerField("Роль", choices=Role, default=Role.undefined)
+    subscription = models.ForeignKey("Subscription", on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Абонемент")
 
     def __str__(self):
         return self.user.username if self.user else f"Profile {self.id}"
@@ -73,6 +74,8 @@ class AppointmentGroup(models.Model):
     capacity = models.IntegerField('Вместимость')
     type = models.TextField('Тип')
     image = models.ImageField('Изображение', null=True )
+    coach = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True, verbose_name="Тренер")
+    data = models.DateTimeField("Дата и время", null=True)
 
     class Meta:
         verbose_name = "Запись на групповую тренировку"
@@ -109,7 +112,6 @@ class Addres(models.Model):
 class AppointmentToGroup(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name="Пользователь")
     group = models.ForeignKey(AppointmentGroup, on_delete=models.CASCADE, verbose_name="Групповая тренировка")
-    data = models.DateTimeField("Дата и время")
 
     class Meta:
         verbose_name = "Запись клиента на групповую"
