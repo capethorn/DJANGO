@@ -6,6 +6,9 @@ from django.contrib.auth.models import User
 from django.contrib.auth import logout as django_logout
 from django.contrib.auth import login as django_login
 from django.contrib.auth import authenticate
+from rest_framework import serializers
+from django.db.models import Avg, Count, Max, Min
+
 
 from gym.models import Addres, AppointmentToGroup, Picture, Profile, Subscription, Option, OptionToSubscription, AppointmentCoach, AppointmentGroup, Additionally
 from gym.serializers import AddresSerializer, AppointmentToGroupSerializer, PictureSerializer, SubscriptionSerializer, OptionSerializer, OptionToSubscriptionSerializer, AppointmentCoachSerializer, AppointmentGroupSerializer, AdditionallySerializer, UserSerializer
@@ -31,6 +34,8 @@ class SubscriptionViewset(
         profile.subscription = self.get_object()
         profile.save()
         return Response()
+
+    class Stat
 
 class OptionViewset(
     mixins.CreateModelMixin,

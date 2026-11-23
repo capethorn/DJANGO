@@ -86,7 +86,7 @@ async function onUpdate() {
             </select>
             <label>Тренер</label>
           </div>
-        </div>
+        </div>  
         <div class="col"><div class="form-floating"><input type="datetime-local" class="form-control" v-model="itemToAdd.data" required /><label>Дата и время</label></div></div>
         <div class="col-auto"><button class="btn btn-primary h-100">Записаться</button></div>
       </div>
