@@ -3,12 +3,16 @@ import { ref, onBeforeMount } from 'vue';
 import axios from 'axios';
 
 const items = ref([]);
+const stats = ref({});
 const itemToAdd = ref({});
 const itemToEdit = ref({});
 
 async function fetchItems() {
   const r = await axios.get("/api/subscription/");
   items.value = r.data;
+
+  const rStats = await axios.get("/api/subscription/stats/");
+  stats.value = rStats.data;
 }
 
 onBeforeMount(() => {
@@ -39,6 +43,10 @@ async function onUpdate() {
 <template>
   <div>
     <h2>Подписки</h2>
+
+    <div class="mb-3">
+      Всего подписок: {{ stats.count }} | Средняя цена: {{ stats.avg?.toFixed(0) }} руб. | Максимальная цена: {{ stats.max }} руб. | Минимальная цена: {{ stats.min }} руб.
+    </div>
     <form @submit.prevent.stop="onAdd" class="mb-4">
       <div class="row">
         <div class="col"><div class="form-floating"><input type="text" class="form-control" v-model="itemToAdd.name" required /><label>Название</label></div></div>

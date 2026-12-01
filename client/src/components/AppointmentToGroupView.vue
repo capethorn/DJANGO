@@ -1,7 +1,6 @@
 <script setup>
 import { ref, onBeforeMount, computed } from 'vue';
 import axios from 'axios';
-import Cookies from 'js-cookie';
 import useProfileStore from '@/stores/profileStore';
 import { storeToRefs } from 'pinia';
 
@@ -17,7 +16,7 @@ const items = ref([]);
 const groups = ref([]);
 const users = ref([]);
 const userFilter = ref("");
-const itemToAdd = ref({});
+const stats = ref({});
 
 const groupsById = computed(() => {
   let r = {};
@@ -42,17 +41,24 @@ async function fetchAll() {
 
   const rUsers = await axios.get("/api/users/");
   users.value = rUsers.data;
+
+  const rStats = await axios.get("/api/appointment-to-group/stats/");
+  stats.value = rStats.data;
 }
 
 onBeforeMount(() => {
-  axios.defaults.headers.common['X-CSRFToken'] = Cookies.get("csrftoken");
   fetchAll();
 });
 
-async function onAdd() {
-  await axios.post("/api/appointment-to-group/", { ...itemToAdd.value });
+function isSigned(group) {
+  return items.value.find(i => i.group == group.id);
+}
+
+async function onSignUp(group) {
+  await axios.post("/api/appointment-to-group/", {
+    group: group.id
+  });
   await fetchAll();
-  itemToAdd.value = {};
 }
 
 async function onRemoveClick(item) {
@@ -64,7 +70,25 @@ async function onRemoveClick(item) {
 
 <template>
   <div>
-    <h2>Записи клиентов на групповые</h2>
+    <h2>Групповые тренировки</h2>
+
+    <div class="mb-3" v-if="isSuperuser">
+      Всего записей: {{ stats.count }} | Уникальных клиентов: {{ stats.unique_users }} | Задействовано тренировок: {{ stats.unique_groups }}
+    </div>
+
+    <div v-for="g in groups" :key="g.id" class="d-flex align-items-center mb-2">
+      <img v-if="g.image" :src="g.image" style="max-height: 60px;" class="me-3">
+      <div class="flex-grow-1">
+        {{ g.name }} | Тип: {{ g.type }} | Дата: {{ g.data }} | Тренер: {{ usersById[g.coach]?.username }} | Записано: {{ g.count }} из {{ g.capacity }}
+      </div>
+      <template v-if="!isCoach && !isSuperuser">
+        <button v-if="isSigned(g)" class="btn btn-success" disabled>Записан</button>
+        <button v-else-if="g.count >= g.capacity" class="btn btn-secondary" disabled>Мест нет</button>
+        <button v-else class="btn btn-primary" @click="onSignUp(g)">Записаться</button>
+      </template>
+    </div>
+
+    <h2 class="mt-4">Записи клиентов</h2>
 
     <div v-if="isSuperuser" class="mb-3">
       <select class="form-select w-auto" v-model="userFilter" @change="fetchAll">
@@ -73,27 +97,10 @@ async function onRemoveClick(item) {
       </select>
     </div>
 
-    <form v-if="!isCoach" @submit.prevent.stop="onAdd" class="mb-4">
-      <div class="row">
-        <div class="col-auto">
-          <div class="form-floating">
-            <select class="form-select" v-model="itemToAdd.group" required>
-              <option :value="g.id" v-for="g in groups" :key="g.id">
-                {{ g.name }} | {{ g.data }} | Тренер: {{ usersById[g.coach]?.username }}
-              </option>
-            </select>
-            <label>Групповая тренировка</label>
-          </div>
-        </div>
-        <div class="col-auto"><button class="btn btn-primary h-100">Записаться</button></div>
-      </div>
-    </form>
-
     <div v-for="item in items" :key="item.id" class="d-flex align-items-center mb-2">
       <div class="flex-grow-1">
         Пользователь: {{ usersById[item.user]?.username }} | Группа: {{ groupsById[item.group]?.name }} | Дата: {{ groupsById[item.group]?.data }}
       </div>
-      <img v-if="groupsById[item.group]?.image" :src="groupsById[item.group]?.image" style="max-height: 60px;" class="me-3">
       <template v-if="!isCoach">
         <button class="btn btn-danger" @click="onRemoveClick(item)"><i class="bi bi-x"></i></button>
       </template>

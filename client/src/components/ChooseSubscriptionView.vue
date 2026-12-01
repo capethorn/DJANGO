@@ -12,6 +12,7 @@ const {
 const subscriptions = ref([]);
 const options = ref([]);
 const links = ref([]);
+const stats = ref([]);
 
 const optionsById = computed(() => {
   let r = {};
@@ -34,7 +35,11 @@ async function fetchAll() {
 
   const rLinks = await axios.get("/api/option-to-subscription/");
   links.value = rLinks.data;
+
+  const rStats = await axios.get("/api/subscription/stats/")
+  stats.value = rStats.data;
 }
+
 
 onBeforeMount(() => {
   fetchAll();
@@ -49,6 +54,9 @@ async function onChoose(item) {
 <template>
   <div>
     <h2>Абонементы</h2>
+    <div class="mb-3">
+      Количество: {{ stats.count }} | Средняя цена: {{ stats.avg }} руб. | Максимальная цена: {{ stats.max }} руб. | Минимальная цена: {{ stats.min }}руб.
+    </div>
     <div class="row">
       <div class="col-md-4 mb-3" v-for="item in subscriptions" :key="item.id">
         <div class="card h-100" :class="{ 'border-primary border-2': item.id == subscription }">

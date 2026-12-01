@@ -15,7 +15,8 @@ const isCoach = computed(() => role.value == 2);
 const items = ref([]);
 const users = ref([]);
 const userFilter = ref("");
-const itemToAdd = ref({});
+const times = ref({});
+const stats = ref({});
 const itemToEdit = ref({});
 
 const usersById = computed(() => {
@@ -36,16 +37,22 @@ async function fetchItems() {
 
   const rUsers = await axios.get("/api/users/");
   users.value = rUsers.data;
+
+  const rStats = await axios.get("/api/appointment-coach/stats/");
+  stats.value = rStats.data;
 }
 
 onBeforeMount(() => {
   fetchItems();
 });
 
-async function onAdd() {
-  await axios.post("/api/appointment-coach/", { ...itemToAdd.value });
+async function onSignUp(coach) {
+  await axios.post("/api/appointment-coach/", {
+    coach: coach.id,
+    data: times.value[coach.id]
+  });
   await fetchItems();
-  itemToAdd.value = {};
+  times.value[coach.id] = "";
 }
 
 async function onRemoveClick(item) {
@@ -67,8 +74,21 @@ async function onUpdate() {
 
 <template>
   <div>
+    <template v-if="!isCoach">
+      <h2>Тренеры</h2>
+      <div class="mb-3" v-if="isSuperuser">
+     Всего записей: {{ stats.count }} | Тренеров: {{ stats.count_coach }} | Клиентов: {{ stats.count_client }}
+    </div>
+
+      <div v-for="c in coaches" :key="c.id" class="d-flex align-items-center mb-2">
+        <div class="flex-grow-1">{{ c.username }}</div>
+        <input type="datetime-local" class="form-control w-auto me-2" v-model="times[c.id]">
+        <button class="btn btn-primary" @click="onSignUp(c)" :disabled="!times[c.id]">Записаться</button>
+      </div>
+    </template>
+
     <h2 v-if="isCoach">Записи ко мне</h2>
-    <h2 v-else>Записи к тренерам</h2>
+    <h2 v-else class="mt-4">Записи к тренерам</h2>
 
     <div v-if="isSuperuser" class="mb-3">
       <select class="form-select w-auto" v-model="userFilter" @change="fetchItems">
@@ -77,20 +97,6 @@ async function onUpdate() {
       </select>
     </div>
 
-    <form v-if="!isCoach" @submit.prevent.stop="onAdd" class="mb-4">
-      <div class="row">
-        <div class="col">
-          <div class="form-floating">
-            <select class="form-select" v-model="itemToAdd.coach" required>
-              <option :value="u.id" v-for="u in coaches" :key="u.id">{{ u.username }}</option>
-            </select>
-            <label>Тренер</label>
-          </div>
-        </div>  
-        <div class="col"><div class="form-floating"><input type="datetime-local" class="form-control" v-model="itemToAdd.data" required /><label>Дата и время</label></div></div>
-        <div class="col-auto"><button class="btn btn-primary h-100">Записаться</button></div>
-      </div>
-    </form>
     <div v-for="item in items" :key="item.id" class="d-flex align-items-center mb-2">
       <div class="flex-grow-1">Тренер: {{ usersById[item.coach]?.username }} | Пользователь: {{ usersById[item.user]?.username }} | Дата: {{ item.data }}</div>
       <template v-if="!isCoach">

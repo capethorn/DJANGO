@@ -8,6 +8,7 @@ const profileStore = useProfileStore();
 const {isSuperuser} = storeToRefs(profileStore)
 
 const items = ref([]);
+const stats = ref({});
 const itemToAdd = ref({});
 const itemToEdit = ref({});
 
@@ -23,6 +24,9 @@ const AlbumPictureRef = ref();
 async function fetchItems() {
   const r = await axios.get("/api/addres/");
   items.value = r.data;
+
+  const rStats = await axios.get("/api/addres/stats/");
+  stats.value = rStats.data;
 }
 
 onBeforeMount(() => {
@@ -112,6 +116,10 @@ async function onRemoveAlbumPhoto(picId) {
 <template>
   <div>
     <h2>Адреса</h2>
+
+    <div class="mb-3" v-if="isSuperuser">
+      Всего филиалов: {{ stats.count }} | С главным фото: {{ stats.with_image }} | Фото в альбомах: {{ stats.album_photos }}
+    </div>
     <form v-if="isSuperuser" @submit.prevent.stop="onAdd" class="mb-4">
       <div class="row">
         <div class="col"><div class="form-floating"><input type="text" class="form-control" v-model="itemToAdd.addres" required /><label>Адрес</label></div></div>

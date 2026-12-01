@@ -33,6 +33,8 @@ class AppointmentCoachSerializer(serializers.ModelSerializer):
         read_only_fields = ['user']
 
 class AppointmentGroupSerializer(serializers.ModelSerializer):
+    count = serializers.IntegerField(source='appointmenttogroup_set.count', read_only=True)
+
     def create(self, validated_data):
         if 'request' in self.context:
             validated_data['coach'] = self.context['request'].user
@@ -40,7 +42,7 @@ class AppointmentGroupSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = AppointmentGroup
-        fields = ['id', 'name', 'capacity', 'type', 'image', 'coach', 'data']
+        fields = ['id', 'name', 'capacity', 'type', 'image', 'coach', 'data', 'count']
         read_only_fields = ['coach']
 
 class AdditionallySerializer(serializers.ModelSerializer):
@@ -64,6 +66,11 @@ class AppointmentToGroupSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         if 'request' in self.context:
             validated_data['user'] = self.context['request'].user
+
+        group = validated_data['group']
+        if group.appointmenttogroup_set.count() >= group.capacity:
+            raise serializers.ValidationError("Мест нет")
+
         return super().create(validated_data)
 
     class Meta:

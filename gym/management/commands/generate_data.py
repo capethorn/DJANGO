@@ -8,7 +8,7 @@ import re
 from datetime import timezone
 from tqdm import tqdm
 
-from gym.models import Profile, Subscription, Option, OptionToSubscription, AppointmentCoach, AppointmentGroup, AppointmentToGroup
+from gym.models import Profile, Subscription, AppointmentCoach, AppointmentGroup, AppointmentToGroup
 
 
 class Command(BaseCommand):
@@ -17,25 +17,21 @@ class Command(BaseCommand):
         subscriptions = list(Subscription.objects.all())
 
         coaches = []
-        for _ in range(20):
-            fio = fake.name()
-            fio_translited = translit(fio, 'ru', reversed=True).lower()
-            fio_translited = re.sub("['-]","",fio_translited)
-            fio_translited = fio_translited.replace(" ","_")
+        for i in tqdm(range(30)):
+            first_name = fake.first_name()
+            last_name = fake.last_name()
+            fio_translited = translit(f"{first_name}_{last_name}", 'ru', reversed=True).lower()
+            fio_translited = re.sub("['-]", "", fio_translited)
 
-            username = f"coach_{fio_translited}"
-
-            splitted_name = fio.split(" ")
-            if len(splitted_name) != 3:
-                continue
-            first_name, last_name, _ = fio.split(" ")
+            username = f"coach_{fio_translited}_{i}"
 
             user = User.objects.create_user(
-            username=username,
-            email=f"{username}@yandex.ru",
-            first_name = first_name,
-            last_name = last_name,
-            password = "123")
+                username=username,
+                email=f"{username}@yandex.ru",
+                first_name=first_name,
+                last_name=last_name,
+                password="123"
+            )
 
             user.profile.role = Profile.Role.coach
             user.profile.save()
@@ -43,51 +39,46 @@ class Command(BaseCommand):
             coaches.append(user)
 
         groups = []
-        for _ in range(100):
-             groups.append(AppointmentGroup.objects.create(
-                    name = random.choice(['Йога', 'Пилатес', 'Кроссфит', 'Зумба', 'Стретчинг', 'Aэробика']),
-                    capacity = random.randint(5,20),
-                    type = random.choice(['Жирозжигающая', 'Силовая', 'Кардио', 'Растяжка', 'Функциональная']),
-                    coach = random.choice(coaches),
-                    data = fake.date_time_this_month(tzinfo=timezone.utc)
-                ))
+        for _ in tqdm(range(1050)):
+            groups.append(AppointmentGroup.objects.create(
+                name=random.choice(['Йога', 'Пилатес', 'Кроссфит', 'Зумба', 'Стретчинг', 'Аэробика']),
+                capacity=random.randint(5, 20),
+                type=random.choice(['Жирозжигающая', 'Силовая', 'Кардио', 'Растяжка', 'Функциональная']),
+                coach=random.choice(coaches),
+                data=fake.date_time_this_month(tzinfo=timezone.utc)
+            ))
 
         clients = []
-        for _ in tqdm(list(range(100))):
-                fio = fake.name()
-                fio_translited = translit(fio, 'ru', reversed=True).lower()
-                fio_translited = re.sub("['-]","",fio_translited)
-                fio_translited = fio_translited.replace(" ","_")
-                
-                username = f"client_{fio_translited}"
-                
-                splitted_name = fio.split(" ")
-                if len(splitted_name) != 3:
-                    continue
-                first_name, last_name, _ = fio.split(" ")
-                
-                user = User.objects.create_user(
-                    username=username,
-                    email=f"{username}@yandex.ru",
-                    first_name = first_name,
-                    last_name = last_name,
-                    password = "123")
-                
-                user.profile.role = Profile.Role.client
-                user.profile.subscription = random.choice(subscriptions)
-                user.profile.save()
-                
-                clients.append(user)
+        for i in tqdm(range(1050)):
+            first_name = fake.first_name()
+            last_name = fake.last_name()
+            fio_translited = translit(f"{first_name}_{last_name}", 'ru', reversed=True).lower()
+            fio_translited = re.sub("['-]", "", fio_translited)
 
+            username = f"client_{fio_translited}_{i}"
 
-        for _ in tqdm(list(range(1000))):
-                AppointmentCoach.objects.create(
-                    coach=random.choice(coaches),
-                    user = random.choice(clients),
-                    data = fake.date_time_this_month(tzinfo=timezone.utc)
-                )
+            user = User.objects.create_user(
+                username=username,
+                email=f"{username}@yandex.ru",
+                first_name=first_name,
+                last_name=last_name,
+                password="123"
+            )
 
-                AppointmentToGroup.objects.create(
-                    user = random.choice(clients),
-                    group = random.choice(groups)
-                )
+            user.profile.role = Profile.Role.client
+            user.profile.subscription = random.choice(subscriptions)
+            user.profile.save()
+
+            clients.append(user)
+
+        for _ in tqdm(range(1100)):
+            AppointmentCoach.objects.create(
+                coach=random.choice(coaches),
+                user=random.choice(clients),
+                data=fake.date_time_this_month(tzinfo=timezone.utc)
+            )
+
+            AppointmentToGroup.objects.create(
+                user=random.choice(clients),
+                group=random.choice(groups)
+            )

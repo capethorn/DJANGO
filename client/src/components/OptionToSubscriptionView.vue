@@ -3,6 +3,7 @@ import { ref, onBeforeMount, computed } from 'vue';
 import axios from 'axios';
 
 const links = ref([]);
+const stats = ref({});
 const subscriptions = ref([]);
 const options = ref([]);
 const linkToAdd = ref({});
@@ -27,6 +28,9 @@ async function fetchAll() {
   subscriptions.value = rSubs.data;
   const rOpts = await axios.get("/api/option/");
   options.value = rOpts.data;
+
+  const rStats = await axios.get("/api/option-to-subscription/stats/");
+  stats.value = rStats.data;
 }
 
 onBeforeMount(() => {
@@ -57,6 +61,10 @@ async function onUpdate() {
 <template>
   <div>
     <h2>Опции к подпискам</h2>
+
+    <div class="mb-3">
+      Всего связей: {{ stats.count }} | Подписок с опциями: {{ stats.subs_count }} | Уникальных опций: {{ stats.options_count }}
+    </div>
     <form @submit.prevent.stop="onAdd" class="mb-4">
       <div class="row">
         <div class="col-auto">

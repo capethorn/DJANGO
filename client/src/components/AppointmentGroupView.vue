@@ -3,6 +3,7 @@
    import axios from 'axios';
 
   const items = ref([]);
+  const stats = ref({});
   const users = ref([]);
  const itemToAdd = ref({});
    const itemToEdit = ref({});
@@ -24,6 +25,9 @@ const AppointmentGroupPictureRef = ref();
 
    const rUsers = await axios.get("/api/users/");
     users.value = rUsers.data;
+
+  const rStats = await axios.get("/api/appointment-group/stats/");
+  stats.value = rStats.data;
  }
 
    onBeforeMount(() => {
@@ -89,6 +93,10 @@ const AppointmentGroupPictureRef = ref();
 <template>
    <div>
      <h2>Групповые тренировки</h2>
+
+    <div class="mb-3">
+      Всего тренировок: {{ stats.count }} | Общая вместимость: {{ stats.total_capacity }} мест | Средняя вместимость: {{ stats.avg_capacity?.toFixed(1) }} | Макс. мест: {{ stats.max_capacity }}
+    </div>
     <form @submit.prevent.stop="onAdd" class="mb-4">
       <div class="row">
        <div class="col"><div class="form-floating"><input type="text" class="form-control" v-model="itemToAdd.name" required /><label>Название</label></div></div>

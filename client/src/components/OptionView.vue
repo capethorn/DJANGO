@@ -3,12 +3,16 @@ import { ref, onBeforeMount } from 'vue';
 import axios from 'axios';
 
 const items = ref([]);
+const stats = ref({});
 const itemToAdd = ref({});
 const itemToEdit = ref({});
 
 async function fetchItems() {
   const r = await axios.get("/api/option/");
   items.value = r.data;
+
+  const rStats = await axios.get("/api/option/stats/");
+  stats.value = rStats.data;
 }
 
 onBeforeMount(() => {
@@ -39,6 +43,10 @@ async function onUpdate() {
 <template>
   <div>
     <h2>Опции</h2>
+
+    <div class="mb-3">
+      Всего опций: {{ stats.count }} | Используются в подписках: {{ stats.used_options }} | Не используются: {{ stats.unused_options }}
+    </div>
     <form @submit.prevent.stop="onAdd" class="mb-4">
       <div class="row">
         <div class="col"><div class="form-floating"><input type="text" class="form-control" v-model="itemToAdd.name" required /><label>Название</label></div></div>
