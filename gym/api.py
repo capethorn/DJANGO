@@ -1,3 +1,5 @@
+from datetime import datetime, timedelta
+
 import pyotp
 from rest_framework.viewsets import GenericViewSet
 from rest_framework import mixins
@@ -374,6 +376,7 @@ class ProfileViewSet(GenericViewSet):
         k = pyotp.totp.TOTP( self.request.user.profile.totp_key)
         if k.verify(serializer.validated_data['key']):
             request.session["totp_activated"] = True
+            request.session['totp_timeout'] = (datetime.now() + timedelta(seconds=30)).timestamp()
             return Response({'status' : 'ok'})
 
         request.session["totp_activated"] = False
