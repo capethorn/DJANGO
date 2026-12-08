@@ -8,6 +8,7 @@ const subscriptions = ref([]);
 const options = ref([]);
 const linkToAdd = ref({});
 const linkToEdit = ref({});
+const filters = ref({ subscription: "", option: "" });
 
 const subsById = computed(() => {
   let r = {};
@@ -22,7 +23,7 @@ const optsById = computed(() => {
 });
 
 async function fetchAll() {
-  const rLinks = await axios.get("/api/option-to-subscription/");
+  const rLinks = await axios.get("/api/option-to-subscription/", { params: filters.value });
   links.value = rLinks.data;
   const rSubs = await axios.get("/api/subscription/");
   subscriptions.value = rSubs.data;
@@ -84,7 +85,20 @@ async function onUpdate() {
         <div class="col-auto"><button class="btn btn-primary h-100">Добавить</button></div>
       </div>
     </form>
-
+    <div class="row mb-3">
+      <div class="col-auto">
+        <select class="form-select" v-model="filters.subscription" @change="fetchAll">
+          <option value="">Все подписки</option>
+          <option :value="s.id" v-for="s in subscriptions" :key="s.id">{{ s.name }}</option>
+        </select>
+      </div>
+      <div class="col-auto">
+        <select class="form-select" v-model="filters.option" @change="fetchAll">
+          <option value="">Все опции</option>
+          <option :value="o.id" v-for="o in options" :key="o.id">{{ o.name }}</option>
+        </select>
+      </div>
+    </div>
     <div v-for="item in links" :key="item.id" class="d-flex align-items-center mb-2">
       <div class="flex-grow-1">{{ subsById[item.subscription]?.name }} — {{ optsById[item.option]?.name }}</div>
       <button class="btn btn-success me-2" @click="onEditClick(item)" data-bs-toggle="modal" data-bs-target="#editLinkModal"><i class="bi bi-pen-fill"></i></button>

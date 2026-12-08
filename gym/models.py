@@ -15,6 +15,7 @@ class Profile(models.Model):
     user = models.OneToOneField("auth.User", on_delete=models.CASCADE, null=True, blank=True)
     role = models.IntegerField("Роль", choices=Role, default=Role.undefined)
     subscription = models.ForeignKey("Subscription", on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Абонемент")
+    totp_key = models.TextField("TOTP ключ", null=True, blank=True)
 
     def __str__(self):
         return self.user.username if self.user else f"Profile {self.id}"
@@ -80,16 +81,6 @@ class AppointmentGroup(models.Model):
     class Meta:
         verbose_name = "Запись на групповую тренировку"
         verbose_name_plural = "Записи на групповую тренеровку"
-
-    def __str__(self) -> str:
-        return self.name
-
-class Additionally(models.Model):
-    name = models.TextField('Название')
-
-    class Meta:
-        verbose_name = "Доп. услуга"
-        verbose_name_plural = "Доп. услуги"
 
     def __str__(self) -> str:
         return self.name

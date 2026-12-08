@@ -5,13 +5,14 @@
   const items = ref([]);
   const stats = ref({});
   const users = ref([]);
- const itemToAdd = ref({});
-   const itemToEdit = ref({});
-const AppointmentGroupPictureRef = ref();
+  const itemToAdd = ref({});
+  const itemToEdit = ref({});
+  const AppointmentGroupPictureRef = ref();
   const AppointmentGroupAddImageUrl = ref();
- const EditPictureRef = ref();
-    const editImageUrl = ref();
- const viewImageUrl = ref();
+  const EditPictureRef = ref();
+  const editImageUrl = ref();
+  const viewImageUrl = ref();
+  const filters = ref({ name: "", type: "", coach: "", capacity: "", data: "" });
 
   const usersById = computed(() => {
    let r = {};
@@ -20,7 +21,7 @@ const AppointmentGroupPictureRef = ref();
  });
 
   async function fetchItems() {
-   const r = await axios.get("/api/appointment-group/");
+   const r = await axios.get("/api/appointment-group/",{params: filters.value});
     items.value = r.data;
 
    const rUsers = await axios.get("/api/users/");
@@ -112,6 +113,26 @@ const AppointmentGroupPictureRef = ref();
          <div class="col-auto"><button class="btn btn-primary h-100">Добавить</button></div>
       </div>
     </form>
+    <div class="row mb-3">
+      <div class="col">
+        <input type="text" class="form-control" placeholder="Название..." v-model="filters.name" @input="fetchItems">
+      </div>
+      <div class="col">
+        <input type="text" class="form-control" placeholder="Тип..." v-model="filters.type" @input="fetchItems">
+      </div>
+      <div class="col">
+        <input type="number" class="form-control" placeholder="Мест от..." v-model="filters.capacity" @input="fetchItems">
+      </div>
+      <div class="col">
+        <input type="date" class="form-control" v-model="filters.data" @change="fetchItems">
+      </div>
+      <div class="col">
+        <select class="form-select" v-model="filters.coach" @change="fetchItems">
+          <option value="">Все тренеры</option>
+          <option :value="u.id" v-for="u in users" :key="u.id">{{ u.username }}</option>
+        </select>
+      </div>
+    </div>
      <div v-for="item in items" :key="item.id" class="d-flex align-items-center mb-2">
         <div class="flex-grow-1">{{ item.name }} | Мест: {{ item.capacity }} | Тип: {{ item.type }} | Дата: {{ item.data }} | Тренер: {{ usersById[item.coach]?.username }}</div>
        <div v-show="item.image" class="me-3">

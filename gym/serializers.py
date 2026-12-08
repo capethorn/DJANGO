@@ -2,7 +2,7 @@ from rest_framework import serializers
 from django.contrib.auth.models import User
 
 from gym.models import (
-    Additionally, Addres, AppointmentCoach, AppointmentGroup, AppointmentToGroup, Picture, 
+     Addres, AppointmentCoach, AppointmentGroup, AppointmentToGroup, Picture, 
     Subscription, Option, OptionToSubscription
 )
 
@@ -44,11 +44,6 @@ class AppointmentGroupSerializer(serializers.ModelSerializer):
         model = AppointmentGroup
         fields = ['id', 'name', 'capacity', 'type', 'image', 'coach', 'data', 'count']
         read_only_fields = ['coach']
-
-class AdditionallySerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Additionally
-        fields = ['id', 'name']
 
 class PictureSerializer(serializers.ModelSerializer):
     class Meta:

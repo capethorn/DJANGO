@@ -7,3 +7,5 @@ Faker == 40.54.0
 django-debug-toolbar == 8.0.0
 transliterate == 1.10.2
 tqdm
+ipython == 9.19.1
+pyotp == 2.12.2

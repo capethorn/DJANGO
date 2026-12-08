@@ -39,9 +39,7 @@ async function onLogoutButtonClick() {
          <li class="nav-item" v-if="isSuperuser || role == 2">
             <router-link class="nav-link" active-class="active" to="/appointment-group">Групповые</router-link>
          </li>
-          <li class="nav-item" v-if="isSuperuser">
-          <router-link class="nav-link" active-class="active" to="/additionally">Доп. услуги</router-link>
-           </li>
+          
           <li class="nav-item" v-if= "isAuthenticated">
              <router-link class="nav-link" active-class="active" to="/addres">Адреса</router-link>
            </li>
@@ -50,6 +48,9 @@ async function onLogoutButtonClick() {
           </li>
           <li class="nav-item">
              <router-link class="nav-link" active-class="active" to="/login">Login</router-link>
+          </li>
+          <li class="nav-item">
+             <router-link class="nav-link" active-class="active" to="/totp">TOTP</router-link>
           </li>
           <li class="nav-item" v-if="isSuperuser">
              <a class="nav-link" href="/admin">Admin</a>

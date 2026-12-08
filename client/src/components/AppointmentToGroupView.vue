@@ -15,8 +15,8 @@ const isCoach = computed(() => role.value == 2);
 const items = ref([]);
 const groups = ref([]);
 const users = ref([]);
-const userFilter = ref("");
 const stats = ref({});
+const filters = ref({ user: "", group: "" });
 
 const groupsById = computed(() => {
   let r = {};
@@ -32,7 +32,7 @@ const usersById = computed(() => {
 
 async function fetchAll() {
   const rItems = await axios.get("/api/appointment-to-group/", {
-    params: { user: userFilter.value }
+    params: filters.value
   });
   items.value = rItems.data;
 
@@ -90,11 +90,19 @@ async function onRemoveClick(item) {
 
     <h2 class="mt-4">Записи клиентов</h2>
 
-    <div v-if="isSuperuser" class="mb-3">
-      <select class="form-select w-auto" v-model="userFilter" @change="fetchAll">
-        <option value="">Все пользователи</option>
-        <option :value="u.id" v-for="u in users" :key="u.id">{{ u.username }}</option>
-      </select>
+    <div class="row mb-3">
+      <div class="col-auto" v-if="isSuperuser">
+        <select class="form-select" v-model="filters.user" @change="fetchAll">
+          <option value="">Все пользователи</option>
+          <option :value="u.id" v-for="u in users" :key="u.id">{{ u.username }}</option>
+        </select>
+      </div>
+      <div class="col-auto">
+        <select class="form-select" v-model="filters.group" @change="fetchAll">
+          <option value="">Все тренировки</option>
+          <option :value="g.id" v-for="g in groups" :key="g.id">{{ g.name }} ({{ g.data?.substring(0, 10) }})</option>
+        </select>
+      </div>
     </div>
 
     <div v-for="item in items" :key="item.id" class="d-flex align-items-center mb-2">

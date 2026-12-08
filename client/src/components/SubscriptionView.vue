@@ -6,9 +6,10 @@ const items = ref([]);
 const stats = ref({});
 const itemToAdd = ref({});
 const itemToEdit = ref({});
+const filters = ref({});
 
 async function fetchItems() {
-  const r = await axios.get("/api/subscription/");
+  const r = await axios.get("/api/subscription/", {params: filters.value});
   items.value = r.data;
 
   const rStats = await axios.get("/api/subscription/stats/");
@@ -54,7 +55,17 @@ async function onUpdate() {
         <div class="col-auto"><button class="btn btn-primary h-100">Добавить</button></div>
       </div>
     </form>
-
+    <div class="row mb-3">
+      <div class="col">
+        <input type="text" class="form-control" placeholder="Название..." v-model="filters.name" @input="fetchItems">
+      </div>
+      <div class="col">
+        <input type="number" class="form-control" placeholder="Цена от..." v-model="filters.min_price" @input="fetchItems">
+      </div>
+      <div class="col">
+        <input type="number" class="form-control" placeholder="Цена до..." v-model="filters.max_price" @input="fetchItems">
+      </div>
+    </div>
     <div v-for="item in items" :key="item.id" class="d-flex align-items-center mb-2">
       <div class="flex-grow-1">{{ item.name }} — {{ item.price }} руб.</div>
       <button class="btn btn-success me-2" @click="onEditClick(item)" data-bs-toggle="modal" data-bs-target="#editSubModal"><i class="bi bi-pen-fill"></i></button>

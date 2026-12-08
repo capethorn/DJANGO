@@ -23,7 +23,7 @@ from debug_toolbar.toolbar import debug_toolbar_urls
 from gym import views
 from rest_framework.routers import DefaultRouter
 
-from gym.api import PictureViewset, AdditionallyViewset, AddresViewset, AppointmentCoachViewset, AppointmentGroupViewset, AppointmentToGroupViewset, OptionToSubscriptionViewset, OptionViewset, SubscriptionViewset, UserViewset, ProfileViewSet
+from gym.api import PictureViewset, AddresViewset, AppointmentCoachViewset, AppointmentGroupViewset, AppointmentToGroupViewset, OptionToSubscriptionViewset, OptionViewset, SubscriptionViewset, UserViewset, ProfileViewSet
 
 router = DefaultRouter()
 router.register("subscription", SubscriptionViewset, basename="subscription")
@@ -31,7 +31,6 @@ router.register("option", OptionViewset, basename="option")
 router.register("option-to-subscription", OptionToSubscriptionViewset, basename="option-to-subscription")
 router.register("appointment-coach", AppointmentCoachViewset, basename="appointment-coach")
 router.register("appointment-group", AppointmentGroupViewset, basename="appointment-group")
-router.register("additionally", AdditionallyViewset, basename="additionally")
 router.register("addres", AddresViewset, basename="addres")
 router.register("appointment-to-group", AppointmentToGroupViewset, basename="appointment-to-group")
 router.register("pictures", PictureViewset, basename="pictures")

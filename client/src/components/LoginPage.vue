@@ -2,7 +2,9 @@
 import useProfileStore from '@/stores/profileStore';
 import { storeToRefs } from 'pinia';
 import {ref} from 'vue';
+import { useRouter } from 'vue-router';
 
+const router = useRouter();
 const profileStore = useProfileStore();
 const {
     isAuthenticated,
@@ -14,7 +16,8 @@ const password = ref("")
 
 async function onLoginClick() {
     profileStore.login(username.value, password.value)
-}
+    router.push('/totp');
+    }
 
 </script>
 

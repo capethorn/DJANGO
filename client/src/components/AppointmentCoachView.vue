@@ -18,6 +18,7 @@ const userFilter = ref("");
 const times = ref({});
 const stats = ref({});
 const itemToEdit = ref({});
+const filters = ref({ user: "", coach: "", data: "" });
 
 const usersById = computed(() => {
   let r = {};
@@ -31,7 +32,7 @@ const coaches = computed(() => {
 
 async function fetchItems() {
   const r = await axios.get("/api/appointment-coach/", {
-    params: { user: userFilter.value }
+    params: filters.value
   });
   items.value = r.data;
 
@@ -90,11 +91,22 @@ async function onUpdate() {
     <h2 v-if="isCoach">Записи ко мне</h2>
     <h2 v-else class="mt-4">Записи к тренерам</h2>
 
-    <div v-if="isSuperuser" class="mb-3">
-      <select class="form-select w-auto" v-model="userFilter" @change="fetchItems">
-        <option value="">Все пользователи</option>
-        <option :value="u.id" v-for="u in users" :key="u.id">{{ u.username }}</option>
-      </select>
+    <div class="row mb-3">
+      <div class="col-auto">
+        <select class="form-select" v-model="filters.coach" @change="fetchItems">
+          <option value="">Все тренеры</option>
+          <option :value="u.id" v-for="u in coaches" :key="u.id">{{ u.username }}</option>
+        </select>
+      </div>
+      <div class="col-auto" v-if="isSuperuser">
+        <select class="form-select" v-model="filters.user" @change="fetchItems">
+          <option value="">Все пользователи</option>
+          <option :value="u.id" v-for="u in users" :key="u.id">{{ u.username }}</option>
+        </select>
+      </div>
+      <div class="col-auto">
+        <input type="date" class="form-control" v-model="filters.data" @change="fetchItems">
+      </div>
     </div>
 
     <div v-for="item in items" :key="item.id" class="d-flex align-items-center mb-2">

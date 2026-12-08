@@ -20,9 +20,10 @@ const viewImageUrl = ref();
 
 const viewAlbumItem = ref({});
 const AlbumPictureRef = ref();
+const filters = ref({});
 
 async function fetchItems() {
-  const r = await axios.get("/api/addres/");
+  const r = await axios.get("/api/addres/", { params: filters.value });
   items.value = r.data;
 
   const rStats = await axios.get("/api/addres/stats/");
@@ -132,7 +133,11 @@ async function onRemoveAlbumPhoto(picId) {
         <div class="col-auto"><button class="btn btn-primary h-100">Добавить</button></div>
       </div>
     </form>
-    
+    <div class="row mb-3">
+      <div class="col">
+        <input type="text" class="form-control" placeholder="Поиск по адресу..." v-model="filters.addres" @input="fetchItems">
+      </div>
+    </div>
     <div v-for="item in items" :key="item.id" class="d-flex align-items-center mb-2">
       <div class="flex-grow-1">{{ item.addres }}</div>
       <div v-show="item.image" class="me-3">

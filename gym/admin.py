@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from gym.models import Option, OptionToSubscription, Profile, Subscription, AppointmentCoach, AppointmentGroup, Additionally, Addres, AppointmentToGroup
+from gym.models import Option, OptionToSubscription, Profile, Subscription, AppointmentCoach, AppointmentGroup, Addres, AppointmentToGroup
 
 @admin.register(Profile)
 class ProfileAdmin(admin.ModelAdmin):
@@ -27,10 +27,6 @@ class AppointmentCoachAdmin(admin.ModelAdmin):
 @admin.register(AppointmentGroup)
 class AppointmentGroupAdmin(admin.ModelAdmin):
     list_display = ('name', 'capacity', 'type', 'coach', 'data')
-
-@admin.register(Additionally)
-class AdditionallyAdmin(admin.ModelAdmin):
-    list_display = ('name',)
 
 @admin.register(Addres)
 class AddresAdmin(admin.ModelAdmin):

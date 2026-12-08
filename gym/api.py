@@ -1,3 +1,4 @@
+import pyotp
 from rest_framework.viewsets import GenericViewSet
 from rest_framework import mixins
 from rest_framework.decorators import action
@@ -9,9 +10,9 @@ from django.contrib.auth import logout as django_logout
 from django.contrib.auth import login as django_login
 from django.contrib.auth import authenticate
 
-from gym.models import Addres, AppointmentToGroup, Picture, Profile, Subscription, Option, OptionToSubscription, AppointmentCoach, AppointmentGroup, Additionally
-from gym.serializers import AddresSerializer, AppointmentToGroupSerializer, PictureSerializer, SubscriptionSerializer, OptionSerializer, OptionToSubscriptionSerializer, AppointmentCoachSerializer, AppointmentGroupSerializer, AdditionallySerializer, UserSerializer
-
+from gym.models import Addres, AppointmentToGroup, Picture, Profile, Subscription, Option, OptionToSubscription, AppointmentCoach, AppointmentGroup
+from gym.serializers import AddresSerializer, AppointmentToGroupSerializer, PictureSerializer, SubscriptionSerializer, OptionSerializer, OptionToSubscriptionSerializer, AppointmentCoachSerializer, AppointmentGroupSerializer, UserSerializer
+from gym.permissions import TotpRequired
 
 def is_coach(user):
     return user.profile.role == Profile.Role.coach
@@ -24,6 +25,7 @@ class SubscriptionViewset(
     mixins.DestroyModelMixin,
     GenericViewSet
 ):
+    permission_classes = [TotpRequired]
     queryset = Subscription.objects.all()
     serializer_class = SubscriptionSerializer
 
@@ -53,6 +55,20 @@ class SubscriptionViewset(
         profile.save()
         return Response()
 
+    def get_queryset(self):
+        qs = super().get_queryset()
+        name = self.request.query_params.get("name")
+        min_price = self.request.query_params.get("min_price")
+        max_price = self.request.query_params.get("max_price")
+
+        if name:
+            qs = qs.filter(name__icontains=name)
+        if min_price:
+            qs = qs.filter(price__gte=min_price)
+        if max_price:
+            qs = qs.filter(price__lte=max_price)
+        return qs
+
 class OptionViewset(
     mixins.CreateModelMixin,
     mixins.UpdateModelMixin,
@@ -61,6 +77,7 @@ class OptionViewset(
     mixins.DestroyModelMixin,
     GenericViewSet
 ):
+    permission_classes = [TotpRequired]
     queryset = Option.objects.all()
     serializer_class = OptionSerializer
 
@@ -80,6 +97,13 @@ class OptionViewset(
         serializer = self.StatsSerializer(instance=stats)
 
         return Response(serializer.data)
+    
+    def get_queryset(self):
+        qs = super().get_queryset()
+        name = self.request.query_params.get("name")
+        if name:
+            qs = qs.filter(name__icontains=name)
+        return qs
 
 class OptionToSubscriptionViewset(
     mixins.CreateModelMixin,
@@ -89,6 +113,7 @@ class OptionToSubscriptionViewset(
     mixins.DestroyModelMixin,
     GenericViewSet
 ):
+    permission_classes = [TotpRequired]
     queryset = OptionToSubscription.objects.all()
     serializer_class = OptionToSubscriptionSerializer
 
@@ -108,6 +133,17 @@ class OptionToSubscriptionViewset(
         serializer = self.StatsSerializer(instance=stats)
 
         return Response(serializer.data)
+    
+    def get_queryset(self):
+        qs = super().get_queryset()
+        subscription = self.request.query_params.get("subscription")
+        option = self.request.query_params.get("option")
+
+        if subscription:
+            qs = qs.filter(subscription_id=subscription)
+        if option:
+            qs = qs.filter(option_id=option)
+        return qs
 
 class AppointmentCoachViewset(
     mixins.CreateModelMixin,
@@ -117,6 +153,7 @@ class AppointmentCoachViewset(
     mixins.DestroyModelMixin,
     GenericViewSet
 ):
+    permission_classes = [TotpRequired]
     queryset = AppointmentCoach.objects.all()
     serializer_class = AppointmentCoachSerializer
 
@@ -150,6 +187,14 @@ class AppointmentCoachViewset(
         else:
             qs = qs.filter(user=self.request.user)
 
+        coach_id = self.request.query_params.get("coach")
+        if coach_id:
+            qs = qs.filter(coach_id=coach_id)
+
+        data = self.request.query_params.get("data")
+        if data:
+            qs = qs.filter(data__date=data)
+
         return qs
 
 class AppointmentGroupViewset(
@@ -160,6 +205,7 @@ class AppointmentGroupViewset(
     mixins.DestroyModelMixin,
     GenericViewSet
 ):
+    permission_classes = [TotpRequired]
     queryset = AppointmentGroup.objects.all()
     serializer_class = AppointmentGroupSerializer
 
@@ -185,18 +231,24 @@ class AppointmentGroupViewset(
         if is_coach(self.request.user):
             qs = qs.filter(coach=self.request.user)
 
-        return qs
+        name = self.request.query_params.get("name")
+        group_type = self.request.query_params.get("type")
+        coach_id = self.request.query_params.get("coach")
+        capacity = self.request.query_params.get("capacity")
+        data = self.request.query_params.get("data")
 
-class AdditionallyViewset(
-    mixins.CreateModelMixin,
-    mixins.UpdateModelMixin,
-    mixins.RetrieveModelMixin,
-    mixins.ListModelMixin,
-    mixins.DestroyModelMixin,
-    GenericViewSet
-):
-    queryset = Additionally.objects.all()
-    serializer_class = AdditionallySerializer
+        if name:
+            qs = qs.filter(name__icontains=name)
+        if group_type:
+            qs = qs.filter(type__icontains=group_type)
+        if coach_id:
+            qs = qs.filter(coach_id=coach_id)
+        if capacity:
+            qs = qs.filter(capacity__gte=capacity)
+        if data:
+            qs = qs.filter(data__date=data)
+
+        return qs
 
 class AddresViewset(
     mixins.CreateModelMixin,
@@ -223,6 +275,13 @@ class AddresViewset(
         )
         serializer = self.StatsSerializer(instance=stats)
         return Response(serializer.data)
+    
+    def get_queryset(self):
+        qs = super().get_queryset()
+        addres = self.request.query_params.get("addres")
+        if addres:
+            qs = qs.filter(addres__iregex=addres)
+        return qs
 
 class AppointmentToGroupViewset(
     mixins.CreateModelMixin,
@@ -232,6 +291,7 @@ class AppointmentToGroupViewset(
     mixins.DestroyModelMixin,
     GenericViewSet
 ):
+    permission_classes = [TotpRequired]
     queryset = AppointmentToGroup.objects.all()
     serializer_class = AppointmentToGroupSerializer
 
@@ -263,8 +323,11 @@ class AppointmentToGroupViewset(
         else:
             qs = qs.filter(user=self.request.user)
 
-        return qs
+        group_id = self.request.query_params.get("group")
+        if group_id:
+            qs = qs.filter(group_id=group_id)
 
+        return qs
 class PictureViewset(
     mixins.CreateModelMixin,
     mixins.UpdateModelMixin,
@@ -273,6 +336,7 @@ class PictureViewset(
     mixins.DestroyModelMixin,
     GenericViewSet
 ):
+    permission_classes = [TotpRequired]
     queryset = Picture.objects.all()
     serializer_class = PictureSerializer
 
@@ -284,6 +348,37 @@ class UserViewset(mixins.ListModelMixin, GenericViewSet):
 
 class ProfileViewSet(GenericViewSet):
     queryset = User.objects.all()
+
+    @action(detail=False, url_path="refresh-totp", methods=['POST'] )
+    def refresh_totp(self, request, *args, **kwarg):
+        random_str = pyotp.random_base32()
+        self.request.user.profile.totp_key = random_str
+        self.request.user.profile.save()
+
+        k = pyotp.totp.TOTP( self.request.user.profile.totp_key)
+
+        url = k.provisioning_uri(name=self.request.user.username, issuer_name="Качалка")
+
+        return Response({
+            "url": url
+        })
+
+    @action(detail=False, url_path="validate-totp", methods=["POST"])
+    def validate_totp(self, request, *args, **kwarg):
+        class InnerSerializer(serializers.Serializer):
+                key = serializers.CharField()
+                
+        serializer = InnerSerializer(data = self.request.data)
+        serializer.is_valid()
+
+        k = pyotp.totp.TOTP( self.request.user.profile.totp_key)
+        if k.verify(serializer.validated_data['key']):
+            request.session["totp_activated"] = True
+            return Response({'status' : 'ok'})
+
+        request.session["totp_activated"] = False
+        return Response({'status' : 'resticted'})
+
 
     @action(detail=False, url_path="me", methods=['GET'])
     def get_me(self, request, *args, **kwargs):
@@ -321,6 +416,7 @@ class ProfileViewSet(GenericViewSet):
             success = True
             status_code = 200
             django_login(self.request, user)
+            self.request.session["totp_activated"] = False
 
         return Response({
             'success': success
